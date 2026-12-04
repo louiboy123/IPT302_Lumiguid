@@ -16,10 +16,15 @@
                 <span class="text-lg font-semibold tracking-tight">Lending Demo</span>
 
                 <nav aria-label="Main navigation">
-                    <a href="{{ route('debtors.index') }}"
-                        @if (request()->routeIs('debtors.index')) aria-current="page" @endif
+                    <a href="{{ route('loans.index') }}"
+                        @if (request()->routeIs('loans.*')) aria-current="page" @endif
                         class="inline-flex rounded-lg px-4 py-2 text-sm font-semibold hover:bg-white/15 aria-[current=page]:bg-white/10">
-                        Debtors
+                        Loans
+                    </a>
+                    <a href="{{ route('debtor.index') }}"
+                        @if (request()->routeIs('debtor.*', 'debtors.*')) aria-current="page" @endif
+                        class="inline-flex rounded-lg px-4 py-2 text-sm font-semibold hover:bg-white/15 aria-[current=page]:bg-white/10">
+                        Debtor
                     </a>
                 </nav>
             </div>

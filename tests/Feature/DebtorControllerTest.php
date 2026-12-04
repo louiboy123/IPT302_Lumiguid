@@ -15,53 +15,92 @@ class DebtorControllerTest extends TestCase
         $this->withoutVite();
         $debtorId = $this->insertDebtor();
 
-        $response = $this->get(route('debtors.index'));
+        $response = $this->get(route('debtor.index'));
 
         $response->assertOk()
             ->assertSeeText('Reyes, Ana')
-            ->assertSee(route('debtors.show', $debtorId));
+            ->assertSeeText('Poblacion, Dauis, Bohol')
+            ->assertSeeText('09000000001')
+            ->assertSeeText('₱30,000.00')
+            ->assertSee(route('debtor.show', $debtorId));
     }
 
     public function test_guests_see_an_empty_state_when_there_are_no_debtors(): void
     {
         $this->withoutVite();
 
-        $this->get(route('debtors.index'))
+        $this->get(route('debtor.index'))
             ->assertOk()
             ->assertSeeText('No debtors to display.');
     }
 
-    public function test_guests_can_open_the_blank_debtor_page(): void
+    public function test_guests_can_open_a_debtor_page_with_its_loans(): void
     {
         $this->withoutVite();
         $debtorId = $this->insertDebtor();
+        $loanId = $this->insertLoan($debtorId);
 
-        $response = $this->get(route('debtors.show', $debtorId));
+        $response = $this->get(route('debtor.show', $debtorId));
 
         $response->assertOk()
             ->assertViewIs('debtors.show')
-            ->assertDontSeeText('Ana Reyes');
+            ->assertSeeText('Ana Reyes')
+            ->assertSeeText('Poblacion, Dauis, Bohol')
+            ->assertSeeText('weekly')
+            ->assertSeeText('₱12,000.00')
+            ->assertSee(route('loans.show', $loanId));
     }
 
     public function test_the_view_page_returns_not_found_for_a_missing_debtor(): void
     {
-        $this->get(route('debtors.show', 1))->assertNotFound();
+        $this->get(route('debtor.show', 1))->assertNotFound();
     }
 
-    private function insertDebtor(): int
+    public function test_the_debtor_list_is_paginated(): void
     {
+        $this->withoutVite();
+
+        for ($number = 1; $number <= 26; $number++) {
+            $this->insertDebtor($number);
+        }
+
+        $this->get(route('debtor.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSeeText('Person 26')
+            ->assertDontSeeText('Ana Reyes');
+    }
+
+    private function insertDebtor(int $number = 1): int
+    {
+        $firstName = $number === 1 ? 'Ana' : sprintf('Person %02d', $number);
+
         return DB::table('debtors')->insertGetId([
-            'fname' => 'Ana',
+            'fname' => $firstName,
             'lname' => 'Reyes',
             'barangay' => 'Poblacion',
             'town' => 'Dauis',
             'province' => 'Bohol',
-            'email' => 'ana@example.test',
-            'cell_no' => '09000000001',
+            'email' => sprintf('debtor-%02d@example.test', $number),
+            'cell_no' => sprintf('090000000%02d', $number),
             'reference' => 'Leo Reyes',
             'reference_no' => '09000000002',
             'occupation' => 'Teacher',
             'credit_limit' => 30000,
+        ]);
+    }
+
+    private function insertLoan(int $debtorId): int
+    {
+        return DB::table('loans')->insertGetId([
+            'debtor_id' => $debtorId,
+            'type' => 'weekly',
+            'principal' => 12000,
+            'terms' => 12,
+            'interest_rate' => 15,
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-12-31',
+            'status' => 'approved',
+            'release_date' => '2026-01-01',
         ]);
     }
 }
