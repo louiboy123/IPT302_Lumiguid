@@ -19,6 +19,7 @@ class LoanController extends Controller
 
         $loans = Loan::query()
             ->with('debtor')
+            ->withSum('paymentSchedules as outstanding_balance', 'balance')
             ->when($selectedType, function (Builder $query) use ($selectedType): void {
                 $query->where('type', $selectedType);
             })

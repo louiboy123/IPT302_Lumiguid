@@ -15,6 +15,7 @@ class LoanControllerTest extends TestCase
         $this->withoutVite();
         $debtorId = $this->insertDebtor();
         $loanId = $this->insertLoan($debtorId);
+        $this->insertSchedule($loanId, '2026-01-01', 8000);
 
         $response = $this->get(route('loans.index'));
 
@@ -24,6 +25,7 @@ class LoanControllerTest extends TestCase
             ->assertSeeText('weekly')
             ->assertSeeText('12')
             ->assertSeeText('₱12,000.00')
+            ->assertSeeText('₱8,000.00')
             ->assertSee(route('loans.show', $loanId));
     }
 
@@ -118,7 +120,7 @@ class LoanControllerTest extends TestCase
         ]);
     }
 
-    private function insertSchedule(int $loanId, string $date = '2026-01-01'): int
+    private function insertSchedule(int $loanId, string $date = '2026-01-01', int $balance = 0): int
     {
         return DB::table('payment_schedules')->insertGetId([
             'loan_id' => $loanId,
@@ -126,7 +128,7 @@ class LoanControllerTest extends TestCase
             'payable' => 1200,
             'principal' => 1000,
             'interest' => 200,
-            'balance' => 0,
+            'balance' => $balance,
         ]);
     }
 

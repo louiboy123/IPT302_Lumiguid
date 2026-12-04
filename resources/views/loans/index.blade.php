@@ -42,6 +42,7 @@
                         <th scope="col" class="px-5 py-3 font-semibold">Type</th>
                         <th scope="col" class="px-5 py-3 text-center font-semibold">Term</th>
                         <th scope="col" class="px-5 py-3 text-right font-semibold">Principal</th>
+                        <th scope="col" class="px-5 py-3 text-right font-semibold">Balance</th>
                         <th scope="col" class="px-5 py-3 text-right font-semibold"><span class="sr-only">View</span>#</th>
                     </tr>
                 </thead>
@@ -61,6 +62,9 @@
                             <td class="px-5 py-4 capitalize">{{ $loan->type }}</td>
                             <td class="px-5 py-4 text-center tabular-nums">{{ $loan->terms }}</td>
                             <td class="px-5 py-4 text-right tabular-nums">₱{{ number_format($loan->principal, 2) }}</td>
+                            <td class="px-5 py-4 text-right tabular-nums">
+                                ₱{{ number_format($loan->outstanding_balance ?? 0, 2) }}
+                            </td>
                             <td class="px-5 py-4 text-right">
                                 <a href="{{ route('loans.show', $loan) }}"
                                     aria-label="View loan {{ $loan->id }}"
@@ -71,7 +75,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-10 text-center text-stone-600 dark:text-stone-400">
+                            <td colspan="7" class="px-5 py-10 text-center text-stone-600 dark:text-stone-400">
                                 No loans to display.
                             </td>
                         </tr>
